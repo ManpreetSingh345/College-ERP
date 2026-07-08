@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College ERP - Student Portal</title>
+  <meta name="description" content="Student ERP desk for tracking profile, E-Resources, assignments, leaves, class schedules, and attendance alerts.">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <div class="dashboard-container">
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header-wrapper">
+        <div class="sidebar-header">
+          <div class="sidebar-title">College<span>ERP</span></div>
+          <div class="sidebar-subtitle">Student Desk</div>
+        </div>
+        <ul class="sidebar-menu">
+          <li class="sidebar-menu-item"><a id="navHub" class="sidebar-link active" onclick="switchSection('hubSection')"><span>Academic Hub</span></a></li>
+          <li class="sidebar-menu-item"><a id="navResources" class="sidebar-link" onclick="switchSection('resourcesSection')"><span>E-Resources Hub</span></a></li>
+          <li class="sidebar-menu-item"><a id="navAssignments" class="sidebar-link" onclick="switchSection('assignmentsSection')"><span>Assignment Box</span></a></li>
+          <li class="sidebar-menu-item"><a id="navTimetable" class="sidebar-link" onclick="switchSection('timetableSection')"><span>Class Schedule</span></a></li>
+          <li class="sidebar-menu-item"><a id="navLeaves" class="sidebar-link" onclick="switchSection('leavesSection')"><span>Leave Portal</span></a></li>
+          <li class="sidebar-menu-item"><a id="navNotices" class="sidebar-link" onclick="switchSection('noticesSection')"><span>Notice Board</span></a></li>
+          <li class="sidebar-menu-item"><a id="navDatesheet" class="sidebar-link" onclick="switchSection('datesheetSection')"><span>Exam datesheet</span></a></li>
+        </ul>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-profile-info">
+          <span id="sidebarStudentName" class="user-profile-name">Student Name</span>
+          <span id="sidebarStudentRoll" class="user-profile-role">Roll Number</span>
+        </div>
+        <button class="sidebar-btn-logout" onclick="logout()">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- Section A: Academic Hub -->
+      <section id="hubSection" class="content-section active">
+        <div class="section-header">
+          <h2 class="section-title">Academic Identity Hub</h2>
+          <p class="section-description">Your profile identity card, subject attendance trends, and report scorecard.</p>
+        </div>
+
+        <!-- Row 1: Profile card + Attendance Bars -->
+        <div class="dashboard-grid" style="grid-template-columns:1fr 2fr;">
+          <div class="card" style="display:flex; flex-direction:column; gap:15px;">
+            <h3 class="card-title" style="margin-bottom:0;">Identity Card</h3>
+            <div style="display:flex; align-items:center; gap:15px;">
+              <div class="profile-avatar" id="studentAvatar">S</div>
+              <div class="profile-details">
+                <h3 id="studentName">Loading...</h3>
+                <p id="studentEmail">Loading...</p>
+              </div>
+            </div>
+            <div style="border-top:1px solid #f3f4f6; padding-top:12px; display:flex; flex-direction:column; gap:8px; font-size:0.9rem;">
+              <div><strong>Roll No:</strong> <span id="studentRollNumber" class="badge badge-info">—</span></div>
+              <div><strong>Branch:</strong> <span id="studentBranchName" class="badge badge-success">—</span></div>
+              <div><strong>Semester:</strong> <span id="studentSemesterNumber" class="badge badge-info">—</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Attendance analytics Overview</h3>
+            <div id="attendanceStatusContainer" class="analytics-card">
+              <div class="empty-state">Loading attendance...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Attendance Chart -->
+        <div class="dashboard-grid" style="margin-top:0;">
+          <div class="card" style="grid-column:span 3;">
+            <h3 class="card-title">Subject-Wise Attendance Trends</h3>
+            <div class="chart-card">
+              <canvas id="attendanceChart"></canvas>
+              <div id="chartEmpty" class="chart-empty" style="display:none;">No attendance logs available.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3: Grades Scorecard -->
+        <div class="dashboard-grid">
+          <div class="card" style="grid-column:span 3;">
+            <h3 class="card-title">Formal Academic Evaluation</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Subject Code</th>
+                    <th>Evaluation Type</th>
+                    <th style="text-align:center;">Score Obtained</th>
+                    <th style="text-align:center;">Max Score</th>
+                    <th style="text-align:center;">Percentage</th>
+                  </tr>
+                </thead>
+                <tbody id="studentScorecardBody">
+                  <tr><td colspan="5" class="empty-state">Loading evaluations...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section B: E-Resources Hub -->
+      <section id="resourcesSection" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">E-Resources Hub</h2>
+          <p class="section-description">Browse study folders containing slide files and notes uploaded by your course faculty.</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card" style="grid-column:span 3;">
+            <h3 class="card-title">Subject Folders Directory</h3>
+            <div id="folderCatalogGrid" class="folder-grid">
+              <!-- Render subject folder cards -->
+            </div>
+            
+            <!-- Folder Contents viewer -->
+            <div id="resourceFolderContainer" class="resource-category-container" style="display:none; margin-top:30px;">
+              <h3 id="currentFolderName" style="margin-bottom:15px; border-bottom:2px solid var(--accent-green); padding-bottom:8px;">Subject Catalog</h3>
+              <div class="category-group">
+                <div class="category-header">📂 Notes</div>
+                <div id="catNotes" class="category-items-list"></div>
+              </div>
+              <div class="category-group">
+                <div class="category-header">📂 PDF Files</div>
+                <div id="catPDF" class="category-items-list"></div>
+              </div>
+              <div class="category-group">
+                <div class="category-header">📂 PPTs</div>
+                <div id="catPPTs" class="category-items-list"></div>
+              </div>
+              <div class="category-group">
+                <div class="category-header">📂 Assignments</div>
+                <div id="catAssignments" class="category-items-list"></div>
+              </div>
+              <div class="category-group">
+                <div class="category-header">📂 Videos</div>
+                <div id="catVideos" class="category-items-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section C: Assignment Box -->
+      <section id="assignmentsSection" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">Assignment Box</h2>
+          <p class="section-description">Download assignment guidelines and turn in file uploads before deadline dates.</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card" style="grid-column:span 3;">
+            <h3 class="card-title">Active Homework Assignments</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Subject</th><th>Title</th><th>Instructions</th><th>Deadline</th><th>Marks</th><th>Status</th><th>Turn In Attachment</th>
+                  </tr>
+                </thead>
+                <tbody id="assignmentsListBody">
+                  <tr><td colspan="7" class="empty-state">Loading homework tasks...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section D: Class Schedule -->
+      <section id="timetableSection" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">My Weekly Timetable</h2>
+          <p class="section-description">Class slot venues, days, and timeslots configured for your branch and semester.</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card" style="grid-column:span 3;">
+            <h3 class="card-title">Weekly Schedule Overview</h3>
+            <div class="timetable-container">
+              <table class="timetable-table">
+                <thead><tr><th>Day</th><th>09-10 AM</th><th>10-11 AM</th><th>11-12 PM</th><th>12-01 PM</th><th>02-03 PM</th><th>03-04 PM</th></tr></thead>
+                <tbody id="studentTimetableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section E: Leave Portal -->
+      <section id="leavesSection" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">Leave application Portal</h2>
+          <p class="section-description">Submit and track official academic leave applications.</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card">
+            <h3 class="card-title">Submit Leave Request</h3>
+            <div id="leaveFormAlert" class="alert"></div>
+            <form id="leaveApplyForm" class="card-form">
+              <div class="form-group">
+                <label for="leaveStart">Start Date</label>
+                <input type="date" id="leaveStart" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="leaveEnd">End Date</label>
+                <input type="date" id="leaveEnd" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="leaveReason">Reason details</label>
+                <textarea id="leaveReason" class="form-input" rows="4" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">File Application</button>
+            </form>
+          </div>
+          <div class="card" style="grid-column:span 2;">
+            <h3 class="card-title">Leave log status</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead><tr><th>Duration</th><th>Reason</th><th>Status</th><th>Approved By</th></tr></thead>
+                <tbody id="leaveHistoryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section F: Notice Board -->
+      <section id="noticesSection" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">Notice Board bulletin</h2>
+          <p class="section-description">Announcements published by faculty members or administrators.</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card" style="grid-column:span 3;">
+            <h3 class="card-title">Announcements feed</h3>
+            <div id="studentNoticeBulletin" class="notice-board">
+              <div class="empty-state">Loading announcements...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section G: Exam datesheet -->
+      <section id="datesheetSection" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">Exam Timetables</h2>
+          <p class="section-description">View dates, venues, and timings for exam sessions.</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card" style="grid-column:span 3;">
+            <h3 class="card-title">Full Exam Schedule</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead><tr><th>Subject</th><th>Code</th><th>Date</th><th>Time</th><th>Room</th><th>Instructions</th><th>Status</th></tr></thead>
+                <tbody id="studentDatesheetBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="js/student.js"></script>
+</body>
+</html>

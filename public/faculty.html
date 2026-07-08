@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College ERP - Faculty Portal</title>
+  <meta name="description" content="Faculty ERP workspace for grading, resource uploads, assignments, leaves and classes scheduling.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="dashboard-container">
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header-wrapper">
+        <div class="sidebar-header">
+          <div class="sidebar-title">College<span>ERP</span></div>
+          <div class="sidebar-subtitle">Faculty Workspace</div>
+        </div>
+        <ul class="sidebar-menu">
+          <li class="sidebar-menu-item"><a id="navAttendance" class="sidebar-link active" onclick="switchSection('attendanceSection')"><span>Attendance Tracker</span></a></li>
+          <li class="sidebar-menu-item"><a id="navGrading" class="sidebar-link" onclick="switchSection('gradingSection')"><span>Grading Desk</span></a></li>
+          <li class="sidebar-menu-item"><a id="navAssignments" class="sidebar-link" onclick="switchSection('assignmentSection')"><span>Assignment Desk</span></a></li>
+          <li class="sidebar-menu-item"><a id="navMaterials" class="sidebar-link" onclick="switchSection('materialsSection')"><span>E-Resources Hub</span></a></li>
+          <li class="sidebar-menu-item"><a id="navTimetable" class="sidebar-link" onclick="switchSection('timetableSection')"><span>My Timetable</span></a></li>
+          <li class="sidebar-menu-item"><a id="navLeaves" class="sidebar-link" onclick="switchSection('leavesSection')"><span>Leave Center</span></a></li>
+          <li class="sidebar-menu-item"><a id="navNotices" class="sidebar-link" onclick="switchSection('noticesSection')"><span>Notice Board</span></a></li>
+          <li class="sidebar-menu-item"><a id="navDatesheet" class="sidebar-link" onclick="switchSection('datesheetSection')"><span>Exam datesheet</span></a></li>
+        </ul>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-profile-info">
+          <span id="facultyProfileName" class="user-profile-name">Faculty Member</span>
+          <span id="facultyProfileDept" class="user-profile-role">Department</span>
+        </div>
+        <button class="sidebar-btn-logout" onclick="logout()">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- Section A: Attendance Tracker -->
+      <section id="attendanceSection" class="content-section active">
+        <div class="section-header">
+          <h2 class="section-title">Attendance Tracker</h2>
+          <p class="section-description">Log student attendance. locked to the current calendar day unless admin bypass is authorized.</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card" style="grid-column:span 3;">
+            <h3 class="card-title">New Attendance Logging</h3>
+            <div id="attendanceAlert" class="alert"></div>
+            <form id="attendanceForm">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="courseCode">Course Subject Code</label>
+                  <input type="text" id="courseCode" class="form-input" placeholder="e.g. CS-301" required>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="attendanceDate">Session Date</label>
+                  <input type="date" id="attendanceDate" class="form-input" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Student Checklist (✓ = Present)</label>
+                <div class="attendance-list-container">
+                  <div id="attendanceRosterList"><div style="padding:20px;text-align:center;color:var(--text-muted);">Loading student roster...</div></div>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:auto;min-width:200px;">Submit Attendance Sheet</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section B: Grading Desk (Bulk marks matrix sheet) -->
+      <section id="gradingSection" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">Grading Cockpit</h2>
+          <p class="section-description">Input grades individually or load student rosters to enter scores in bulk spreadsheets.</p>
+        </div>
+        <div class="dashboard-grid">
+          <!-- Single Grade entry -->
+          <div class="card">
+            <h3 class="card-title">Record Single Grade</h3>
+            <div id="gradingAlert" class="alert"></div>
+            <form id="gradingForm">
+              <div class="form-group">
+                <label for="gradeStudent">Select Student</label>
+                <select id="gradeStudent" class="form-select" required></select>
+              </div>
+              <div class="form-group">
+                <label for="gradeSubject">Select Subject</label>
+                <select id="gradeSubject" class="form-select" required></select>
+              </div>
+              <div class="form-group">
+                <label for="gradeSem">Semester</label>
+                <input type="number" id="gradeSem" class="form-input" min="1" max="8" value="1" required>
+              </div>
+              <div class="form-group">
+                <label for="gradeExam">Evaluation Type</label>
+                <select id="gradeExam" class="form-select" required>
+                  <option value="MST-1">MST-1 Evaluation</option>
+                  <option value="MST-2">MST-2 Evaluation</option>
+                  <option value="Quiz">Quiz</option>
+                  <option value="Assignment">Assignment</option>
+                  <option value="Practical">Practical</option>
+                  <option value="Viva">Viva</option>
+                </select>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div class="form-group">
+                  <label for="gradeScore">Score</label>
+                  <input type="number" id="gradeScore" class="form-input" placeholder="85" min="0" required>
+                </div>
+                <div class="form-group">
+                  <label for="gradeMax">Max Score</label>
+                  <input type="number" id="gradeMax" class="form-input" placeholder="100" min="1" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Commit Grade</button>
+            </form>
+          </div>
+
+          <!-- Bulk Spreadsheet Entry -->
+          <div class="card" style="grid-column:span 2;">
+            <h3 class="card-title">Bulk Roster Grading Sheet</h3>
+            <div id="bulkGradingAlert" class="alert"></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:15px;">
+              <select id="bulkSubject" class="form-select" required>
+                <option value="">-- Choose Subject --</option>
+              </select>
+              <select id="bulkSem" class="form-select" required>
+                <option value="1">Semester 1</option><option value="2">Semester 2</option>
+                <option value="3">Semester 3</option><option value="4">Semester 4</option>
+                <option value="5">Semester 5</option><option value="6">Semester 6</option>
+                <option value="7">Semester 7</option><option value="8">Semester 8</option>
+              </select>
+              <select id="bulkExam" class="form-select" required>
+                <option value="MST-1">MST-1</option><option value="MST-2">MST-2</option>
+                <option value="Quiz">Quiz</option><option value="Assignment">Assignment</option>
+                <option value="Practical">Practical</option><option value="Viva">Viva</option>
+              </select>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr auto; gap:10px; margin-bottom:15px;">
+              <input type="number" id="bulkMaxScore" class="form-input" placeholder="Max Score (e.g. 100)" min="1" required>
+              <button class="btn-outline-action" onclick="loadBulkStudentList()">⬇ Load Students</button>
+            </div>
+            <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+              <table class="data-table">
+                <thead><tr><th>Student Name</th><th>Roll Number</th><th>Score Input</th></tr></thead>
+                <tbody id="bulkGradingTableBody">
+                  <tr><td colspan="3" class="empty-state">Configure options above and click Load Students.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <button class="btn-bulk-save" onclick="submitBulkMarks()">💾 Save All Bulk Grades</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section C: Assignment Desk -->
+      <section id="assignmentSection" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">Assignment Desk</h2>
+          <p class="section-description">Publish tasks and review student file submissions.</p>
+        </div>
+        <div class="dashboard-grid">
+          <!-- Create Assignment Form -->
+          <div class="card">
+            <h3 class="card-title">Publish Assignment task</h3>
+            <div id="assignFormAlert" class="alert"></div>
+            <form id="assignCreateForm" enctype="multipart/form-data">
+              <div class="form-group">
+                <label for="assignTitle">Task Title</label>
+                <input type="text" id="assignTitle" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="assignDesc">Instructions</label>
+                <textarea id="assignDesc" class="form-input" rows="3" required></textarea>
+              </div>
+              <div class="form-group">
+                <label for="assignSubject">Select Subject</label>
+                <select id="assignSubject" class="form-select" required></select>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div class="form-group">
+                  <label for="assignDue">Due Date</label>
+                  <input type="date" id="assignDue" class="form-input" required>
+                </div>
+                <div class="form-group">
+                  <label for="assignMax">Max Marks</label>
+                  <input type="number" id="assignMax" class="form-input" min="1" value="10" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="assignFile">Attachment (Optional)</label>
+                <input type="file" id="assignFile" class="form-file">
+              </div>
+              <button type="submit" class="btn btn-primary">Publish Task</button>
+            </form>
+          </div>
+
+          <!-- Submissions Grading Matrix -->
+          <div class="card" style="grid-column:span 2;">
+            <h3 class="card-title">Evaluate Student Submissions</h3>
+            <div id="submissionsFormAlert" class="alert"></div>
+            <div class="form-group">
+              <label for="reviewAssignSelect">Select Active Assignment</label>
+              <select id="reviewAssignSelect" class="form-select" onchange="loadStudentSubmissions()">
+                <option value="">-- Choose Assignment --</option>
+              </select>
+            </div>
+            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+              <table class="data-table">
+                <thead><tr><th>Student</th><th>Turn In Date</th><th>File Attachment</th><th>Grading input</th></tr></thead>
+                <tbody id="submissionsTableBody">
+                  <tr><td colspan="4" class="empty-state">Select an assignment above to view submissions.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section D: E-Resources Hub -->
+      <section id="materialsSection" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">E-Resources Hub</h2>
+          <p class="section-description">Upload lecture slides, notes, assignments, or links, tagged by subjects and categories.</p>
+        </div>
+        <div class="dashboard-grid">
+          <!-- Upload Resource -->
+          <div class="card">
+            <h3 class="card-title">Upload Resource</h3>
+            <div id="uploadAlert" class="alert"></div>
+            <form id="uploadForm" enctype="multipart/form-data">
+              <div class="form-group">
+                <label for="materialTitle">Resource Title</label>
+                <input type="text" id="materialTitle" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="materialSubject">Select Subject</label>
+                <select id="materialSubject" class="form-select" required></select>
+              </div>
+              <div class="form-group">
+                <label for="materialCategory">Category</label>
+                <select id="materialCategory" class="form-select" required>
+                  <option value="Notes">Notes</option>
+                  <option value="PDF Files">PDF Files</option>
+                  <option value="PPTs">PPTs</option>
+                  <option value="Assignments">Assignments</option>
+                  <option value="Videos">Videos</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="materialFile">Choose File (max 15MB)</label>
+                <input type="file" id="materialFile" class="form-file" required>
+              </div>
+              <button type="submit" class="btn btn-primary">Upload Resource</button>
+            </form>
+          </div>
+
+          <!-- Browse Resources -->
+          <div class="card" style="grid-column:span 2;">
+            <h3 class="card-title">Subject Folders</h3>
+            <div class="form-group">
+              <label for="browseSubjectSelect">Select Subject Folder</label>
+              <select id="browseSubjectSelect" class="form-select" onchange="browseResources()">
+                <option value="">-- Choose Subject Folder --</option>
+              </select>
+            </div>
+            <div id="resourceFolderContainer" class="resource-category-container" style="display:none;">
+              <div class="category-group">
+                <div class="category-header">📂 Notes</div>
+                <div id="catNotes" class="category-items-list"></div>
+              </div>
+              <div class="category-group">
+                <div class="category-header">📂 PDF Files</div>
+                <div id="catPDF" class="category-items-list"></div>
+              </div>
+              <div class="category-group">
+                <div class="category-header">📂 PPTs</div>
+                <div id="catPPTs" class="category-items-list"></div>
+              </div>
+              <div class="category-group">
+                <div class="category-header">📂 Assignments</div>
+                <div id="catAssignments" class="category-items-list"></div>
+              </div>
+              <div class="category-group">
+                <div class="category-header">📂 Videos</div>
+                <div id="catVideos" class="category-items-list"></div>
+              </div>
+            </div>
+            <div id="resourcesEmptyState" class="empty-state">Select a subject folder above to view catalog.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section E: My Timetable -->
+      <section id="timetableSection" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">My Weekly Timetable</h2>
+          <p class="section-description">Browse your assigned classes schedule for the current semester.</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card" style="grid-column:span 3;">
+            <h3 class="card-title">Assigned Lecture slots</h3>
+            <div class="timetable-container">
+              <table class="timetable-table">
+                <thead><tr><th>Day</th><th>09-10 AM</th><th>10-11 AM</th><th>11-12 PM</th><th>12-01 PM</th><th>02-03 PM</th><th>03-04 PM</th></tr></thead>
+                <tbody id="facTimetableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section F: Leave Center -->
+      <section id="leavesSection" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">Leave Applications Center</h2>
+          <p class="section-description">File personal leave requests and track approval statuses.</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card">
+            <h3 class="card-title">Apply for Leave</h3>
+            <div id="leaveFormAlert" class="alert"></div>
+            <form id="leaveApplyForm" class="card-form">
+              <div class="form-group">
+                <label for="leaveStart">Start Date</label>
+                <input type="date" id="leaveStart" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="leaveEnd">End Date</label>
+                <input type="date" id="leaveEnd" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="leaveReason">Reason for Leave</label>
+                <textarea id="leaveReason" class="form-input" rows="4" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">File Application</button>
+            </form>
+          </div>
+          <div class="card" style="grid-column:span 2;">
+            <h3 class="card-title">Leave History Ledger</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead><tr><th>Duration</th><th>Reason</th><th>Status</th><th>Reviewed By</th></tr></thead>
+                <tbody id="leaveHistoryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section G: Notice Board -->
+      <section id="noticesSection" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">Notice Board Alerts</h2>
+          <p class="section-description">Publish announcements targeted to your student registry groups.</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card">
+            <h3 class="card-title">Post Student Alert</h3>
+            <div id="facNoticeAlert" class="alert"></div>
+            <form id="facNoticeForm">
+              <div class="form-group">
+                <label for="facNoticeTitle">Notice Title</label>
+                <input type="text" id="facNoticeTitle" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="facNoticeContent">Announcement Body</label>
+                <textarea id="facNoticeContent" class="form-input" rows="4" required></textarea>
+              </div>
+              <div class="form-group">
+                <label for="facNoticeCategory">Category</label>
+                <select id="facNoticeCategory" class="form-select" required>
+                  <option value="General Notice">General Notice</option>
+                  <option value="Academic Notice">Academic Notice</option>
+                  <option value="Examination Notice">Examination Notice</option>
+                  <option value="Holiday Notice">Holiday Notice</option>
+                  <option value="Placement Notice">Placement Notice</option>
+                  <option value="Urgent Notice">Urgent Notice</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Publish Announcement</button>
+            </form>
+          </div>
+          <div class="card" style="grid-column:span 2;">
+            <h3 class="card-title">Live Notice Board bulletin</h3>
+            <div id="facNoticeBulletin" class="notice-board"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section H: Exam datesheet -->
+      <section id="datesheetSection" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">Exam Timetables</h2>
+          <p class="section-description">View schedules and venues for examination sittings.</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card" style="grid-column:span 3;">
+            <h3 class="card-title">Full Exam Schedule</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead><tr><th>Subject</th><th>Code</th><th>Date</th><th>Time</th><th>Room</th><th>Status</th></tr></thead>
+                <tbody id="facDatesheetBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="js/faculty.js"></script>
+</body>
+</html>

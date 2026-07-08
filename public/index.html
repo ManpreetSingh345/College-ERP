@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College ERP Portal - Administration</title>
+  <meta name="description" content="College Enterprise Resource Planning Portal - Secure administrative, faculty, and student portals.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- 1. LOGIN PORTAL -->
+  <div id="loginPortal" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-header">
+        <h1>College <span style="color:#10b981">ERP</span></h1>
+        <p>Enterprise Resource Planning Portal</p>
+      </div>
+      <div id="loginAlert" class="alert alert-danger"></div>
+      <form id="loginForm" autocomplete="on">
+        <div class="form-group">
+          <label for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" class="form-input" placeholder="e.g. admin@college.erp" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" required>
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary">Sign In securely</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. ADMIN DASHBOARD -->
+  <div id="adminDashboard" class="dashboard-container" style="display:none;">
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header-wrapper">
+        <div class="sidebar-header">
+          <div class="sidebar-title">College<span>ERP</span></div>
+          <div class="sidebar-subtitle">Control Center</div>
+        </div>
+        <ul class="sidebar-menu">
+          <li class="sidebar-menu-item"><a id="navFaculty" class="sidebar-link active" onclick="switchSection('facultySection')"><span>Faculty Control</span></a></li>
+          <li class="sidebar-menu-item"><a id="navStudent" class="sidebar-link" onclick="switchSection('studentSection')"><span>Student Registry</span></a></li>
+          <li class="sidebar-menu-item"><a id="navBranches" class="sidebar-link" onclick="switchSection('branchesSection')"><span>Branches &amp; Subjects</span></a></li>
+          <li class="sidebar-menu-item"><a id="navTimetable" class="sidebar-link" onclick="switchSection('timetableSection')"><span>Timetable Scheduler</span></a></li>
+          <li class="sidebar-menu-item"><a id="navLeaves" class="sidebar-link" onclick="switchSection('leavesSection')"><span>Leave Approvals</span></a></li>
+          <li class="sidebar-menu-item"><a id="navNotices" class="sidebar-link" onclick="switchSection('noticeSection')"><span>Notice Board</span></a></li>
+          <li class="sidebar-menu-item"><a id="navDatesheet" class="sidebar-link" onclick="switchSection('datesheetSection')"><span>Exam Timetable</span></a></li>
+          <li class="sidebar-menu-item"><a id="navAudit" class="sidebar-link" onclick="switchSection('auditSection')"><span>Audit logs</span></a></li>
+        </ul>
+      </div>
+      <div class="sidebar-footer">
+        <!-- Credentials Report CTA -->
+        <a href="/credentials-report.html" target="_blank" class="sidebar-cta-btn" title="Open full credentials report in new tab">
+          <span class="sidebar-cta-icon">📋</span>
+          <span class="sidebar-cta-text">
+            <strong>Credentials Report</strong>
+            <small>All usernames &amp; passwords</small>
+          </span>
+          <span class="sidebar-cta-arrow">↗</span>
+        </a>
+        <div class="user-profile-info">
+          <span id="adminProfileName" class="user-profile-name">System Administrator</span>
+          <span class="user-profile-role">Admin</span>
+        </div>
+        <button class="sidebar-btn-logout" onclick="logout()">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- Section A: Faculty Control -->
+      <section id="facultySection" class="content-section active">
+        <div class="section-header">
+          <h2 class="section-title">Faculty Control Panel</h2>
+          <p class="section-description">Register and assign course subjects to instructors.</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card">
+            <h3 class="card-title">Register Faculty</h3>
+            <div id="facultyFormAlert" class="alert"></div>
+            <form id="facultyRegisterForm" class="card-form">
+              <div class="form-group">
+                <label for="facultyName">Full Name</label>
+                <input type="text" id="facultyName" class="form-input" placeholder="Dr. Sarah Jenkins" required>
+              </div>
+              <div class="form-group">
+                <label for="facultyEmail">Email Address</label>
+                <input type="email" id="facultyEmail" class="form-input" placeholder="sjenkins@college.edu" required onblur="checkFacultyEmailDuplicate(this.value)">
+                <div id="emailDuplicateHint" style="display:none;margin-top:6px;padding:8px 12px;background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;color:#dc2626;font-size:0.82rem;font-weight:600;">⚠ A faculty account with this email already exists.</div>
+              </div>
+              <div class="form-group">
+                <label for="facultyPassword">Password</label>
+                <input type="password" id="facultyPassword" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="facultyDept">Department Designation</label>
+                <select id="facultyDept" class="form-select" required onchange="filterSubjectsByBranch(this.value)"></select>
+              </div>
+              <div class="form-group">
+                <label>Assign Subjects <span style="font-size:0.78rem;color:var(--text-muted);font-weight:400;">(filtered by department · Ctrl+Click for multiple)</span></label>
+                <select id="facultyAssignSubjects" class="form-select" multiple style="height:120px;">
+                  <!-- Populated dynamically by branch filter -->
+                </select>
+                <div id="noSubjectsHint" style="display:none;margin-top:5px;font-size:0.8rem;color:var(--text-muted);font-style:italic;">No subjects configured for this department yet. Add them in Branches &amp; Subjects.</div>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Faculty Profile</button>
+            </form>
+          </div>
+          <div class="card" style="grid-column:span 2;">
+            <h3 class="card-title">Faculty Roster</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead><tr><th>Instructor</th><th>Department</th><th>Assigned Subjects</th><th>Action</th></tr></thead>
+                <tbody id="facultyTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section B: Student Registry -->
+      <section id="studentSection" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">Student Registry Control</h2>
+          <p class="section-description">Onboard students and manage semester progressions.</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card">
+            <h3 class="card-title">Onboard Student</h3>
+            <div id="studentFormAlert" class="alert"></div>
+            <form id="studentRegisterForm" class="card-form">
+              <div class="form-group">
+                <label for="studentName">Full Name</label>
+                <input type="text" id="studentName" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="studentEmail">Email Address</label>
+                <input type="email" id="studentEmail" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="studentPassword">Password</label>
+                <input type="password" id="studentPassword" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="studentRoll">Roll Number</label>
+                <input type="text" id="studentRoll" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="studentBranch">Select Branch</label>
+                <select id="studentBranch" class="form-select" required></select>
+              </div>
+              <div class="form-group">
+                <label for="studentSemester">Initial Semester</label>
+                <input type="number" id="studentSemester" class="form-input" min="1" max="8" value="1" required>
+              </div>
+              <button type="submit" class="btn btn-primary">Onboard Student</button>
+            </form>
+          </div>
+          <div class="card" style="grid-column:span 2; display: flex; flex-direction: column; gap: 20px;">
+            <div class="card" style="box-shadow: none; border: 1px solid #e5e7eb; padding: 15px;">
+              <h4 class="card-title" style="border:none; margin-bottom:10px; padding:0;">Semester Promotion (Atomic Batch Process)</h4>
+              <div id="promotionAlert" class="alert"></div>
+              <div style="display:flex; gap:10px;">
+                <select id="promoteBranchSelect" class="form-select" style="flex:1;"></select>
+                <button class="btn btn-danger" style="width:auto; padding:10px 20px;" onclick="promoteSemester()">Promote Class</button>
+              </div>
+            </div>
+            <div class="card" style="box-shadow: none; border: 1px solid #e5e7eb; padding: 15px; flex: 1;">
+              <h4 class="card-title" style="border:none; margin-bottom:15px; padding:0;">Student Directory Roster</h4>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead><tr><th>Name</th><th>Roll No</th><th>Branch</th><th>Sem</th><th>Action</th></tr></thead>
+                  <tbody id="studentTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section C: Branches & Subjects -->
+      <section id="branchesSection" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">Branch &amp; Course Subject Registry</h2>
+          <p class="section-description">Define institutional academic departments and mapping modules.</p>
+        </div>
+        <div class="dashboard-grid">
+          <!-- Create Branch Form -->
+          <div class="card">
+            <h3 class="card-title">Add Academic Branch</h3>
+            <div id="branchFormAlert" class="alert"></div>
+            <form id="branchForm" class="card-form">
+              <div class="form-group">
+                <label for="branchName">Branch Name</label>
+                <input type="text" id="branchName" class="form-input" placeholder="e.g. Computer Science" required>
+              </div>
+              <div class="form-group">
+                <label for="branchCode">Branch Code (Unique)</label>
+                <input type="text" id="branchCode" class="form-input" placeholder="e.g. CSE" required>
+              </div>
+              <div class="form-group">
+                <label for="branchDesc">Description</label>
+                <input type="text" id="branchDesc" class="form-input">
+              </div>
+              <button type="submit" class="btn btn-primary">Save Branch</button>
+            </form>
+          </div>
+          <!-- Create Subject Form -->
+          <div class="card">
+            <h3 class="card-title">Add Academic Subject</h3>
+            <div id="subjectFormAlert" class="alert"></div>
+            <form id="subjectForm" class="card-form">
+              <div class="form-group">
+                <label for="subjName">Subject Name</label>
+                <input type="text" id="subjName" class="form-input" placeholder="e.g. Software Engineering" required>
+              </div>
+              <div class="form-group">
+                <label for="subjCode">Subject Code (Unique)</label>
+                <input type="text" id="subjCode" class="form-input" placeholder="e.g. CS-301" required>
+              </div>
+              <div class="form-group">
+                <label for="subjBranch">Branch Linkage</label>
+                <select id="subjBranch" class="form-select" required></select>
+              </div>
+              <div class="form-group">
+                <label for="subjSem">Course Semester</label>
+                <input type="number" id="subjSem" class="form-input" min="1" max="8" value="1" required>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Subject</button>
+            </form>
+          </div>
+          <!-- Branches Table -->
+          <div class="card" style="grid-column:span 3;">
+            <h3 class="card-title">Configured Branches &amp; Subjects Directory</h3>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+              <div>
+                <h4 style="margin-bottom:10px;">Branches</h4>
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead><tr><th>Branch</th><th>Code</th><th>Action</th></tr></thead>
+                    <tbody id="branchTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div>
+                <h4 style="margin-bottom:10px;">Subjects</h4>
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead><tr><th>Subject</th><th>Code</th><th>Branch</th><th>Sem</th><th>Action</th></tr></thead>
+                    <tbody id="subjectTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section D: Timetable Scheduler -->
+      <section id="timetableSection" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">Timetable Scheduler</h2>
+          <p class="section-description">Map classroom listings, days, and timeslots to weekly class schedules.</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card">
+            <h3 class="card-title">Schedule New Slot</h3>
+            <div id="timetableFormAlert" class="alert"></div>
+            <form id="timetableForm" class="card-form">
+              <div class="form-group">
+                <label for="ttBranch">Select Branch</label>
+                <select id="ttBranch" class="form-select" onchange="loadTtSubjects()" required></select>
+              </div>
+              <div class="form-group">
+                <label for="ttSem">Semester</label>
+                <select id="ttSem" class="form-select" onchange="loadTtSubjects()" required>
+                  <option value="1">1st Sem</option><option value="2">2nd Sem</option>
+                  <option value="3">3rd Sem</option><option value="4">4th Sem</option>
+                  <option value="5">5th Sem</option><option value="6">6th Sem</option>
+                  <option value="7">7th Sem</option><option value="8">8th Sem</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="ttSubject">Select Subject</label>
+                <select id="ttSubject" class="form-select" required></select>
+              </div>
+              <div class="form-group">
+                <label for="ttFaculty">Assigned Teacher</label>
+                <select id="ttFaculty" class="form-select" required></select>
+              </div>
+              <div class="form-group">
+                <label for="ttClassroom">Classroom Venue</label>
+                <input type="text" id="ttClassroom" class="form-input" placeholder="e.g. Room-302" required>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div class="form-group">
+                  <label for="ttDay">Week Day</label>
+                  <select id="ttDay" class="form-select" required>
+                    <option value="Monday">Monday</option><option value="Tuesday">Tuesday</option>
+                    <option value="Wednesday">Wednesday</option><option value="Thursday">Thursday</option>
+                    <option value="Friday">Friday</option><option value="Saturday">Saturday</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="ttSlot">Time Slot</label>
+                  <select id="ttSlot" class="form-select" required>
+                    <option value="09:00 AM - 10:00 AM">09:00 AM - 10:00 AM</option>
+                    <option value="10:00 AM - 11:00 AM">10:00 AM - 11:00 AM</option>
+                    <option value="11:00 AM - 12:00 PM">11:00 AM - 12:00 PM</option>
+                    <option value="12:00 PM - 01:00 PM">12:00 PM - 01:00 PM</option>
+                    <option value="02:00 PM - 03:00 PM">02:00 PM - 03:00 PM</option>
+                    <option value="03:00 PM - 04:00 PM">03:00 PM - 04:00 PM</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="margin-top:10px;">Schedule Class Slot</button>
+            </form>
+          </div>
+          <div class="card" style="grid-column:span 2;">
+            <h3 class="card-title">Schedule timetable Overview</h3>
+            <div style="display:flex; gap:10px; margin-bottom:15px;">
+              <select id="ttFilterBranch" class="form-select" style="flex:1;" onchange="browseTimetables()"></select>
+              <select id="ttFilterSem" class="form-select" style="flex:1;" onchange="browseTimetables()">
+                <option value="1">Semester 1</option><option value="2">Semester 2</option>
+                <option value="3">Semester 3</option><option value="4">Semester 4</option>
+                <option value="5">Semester 5</option><option value="6">Semester 6</option>
+                <option value="7">Semester 7</option><option value="8">Semester 8</option>
+              </select>
+            </div>
+            <div class="timetable-container">
+              <table class="timetable-table">
+                <thead><tr><th>Day</th><th>09-10 AM</th><th>10-11 AM</th><th>11-12 PM</th><th>12-01 PM</th><th>02-03 PM</th><th>03-04 PM</th></tr></thead>
+                <tbody id="timetableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section E: Leave Approvals -->
+      <section id="leavesSection" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">Leave Approvals Center</h2>
+          <p class="section-description">Review leave requests submitted by college faculty and student groups.</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card" style="grid-column:span 3;">
+            <h3 class="card-title">Pending Leave Requests</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead><tr><th>Applicant</th><th>Role</th><th>Detail info</th><th>Duration</th><th>Action</th></tr></thead>
+                <tbody id="adminLeavesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section F: Notice Board -->
+      <section id="noticeSection" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">Notice Board Broadcast</h2>
+          <p class="section-description">Broadcast announcements with categories and department targeting.</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card">
+            <h3 class="card-title">Compose Broadcast Announcement</h3>
+            <div id="noticeFormAlert" class="alert"></div>
+            <form id="noticeForm" class="card-form">
+              <div class="form-group">
+                <label for="noticeTitle">Notice Title</label>
+                <input type="text" id="noticeTitle" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="noticeContent">Announcement Body</label>
+                <textarea id="noticeContent" class="form-input" rows="4" required style="resize:vertical;"></textarea>
+              </div>
+              <div class="form-group">
+                <label for="noticeCategory">Category</label>
+                <select id="noticeCategory" class="form-select" required>
+                  <option value="General Notice">General Notice</option>
+                  <option value="Academic Notice">Academic Notice</option>
+                  <option value="Examination Notice">Examination Notice</option>
+                  <option value="Holiday Notice">Holiday Notice</option>
+                  <option value="Placement Notice">Placement Notice</option>
+                  <option value="Urgent Notice">Urgent Notice</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="noticeTarget">Target Audience</label>
+                <select id="noticeTarget" class="form-select" required>
+                  <option value="all">Everyone (All)</option>
+                  <option value="student">Students Only</option>
+                  <option value="faculty">Faculty Only</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="noticeBranch">Limit to Branch (Students target only)</label>
+                <select id="noticeBranch" class="form-select">
+                  <option value="">-- Apply to All Branches --</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Publish Announcement</button>
+            </form>
+          </div>
+          <div class="card" style="grid-column:span 2;">
+            <h3 class="card-title">Live Notice Feed</h3>
+            <div id="adminNoticeBulletin" class="notice-board"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section G: Exam Timetable -->
+      <section id="datesheetSection" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">Academic Exam Timetable</h2>
+          <p class="section-description">Schedule examinations globally.</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card">
+            <h3 class="card-title">Schedule Exam</h3>
+            <div id="datesheetFormAlert" class="alert"></div>
+            <form id="datesheetForm" class="card-form">
+              <div class="form-group">
+                <label for="dsSubjectName">Subject Name</label>
+                <input type="text" id="dsSubjectName" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="dsCourseCode">Subject Code</label>
+                <input type="text" id="dsCourseCode" class="form-input" required>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="form-group">
+                  <label for="dsExamDate">Exam Date</label>
+                  <input type="date" id="dsExamDate" class="form-input" required>
+                </div>
+                <div class="form-group">
+                  <label for="dsExamTime">Exam Time</label>
+                  <input type="text" id="dsExamTime" class="form-input" placeholder="e.g. 10:00 AM" required>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px; margin-top:10px;">
+                <div class="form-group">
+                  <label for="dsDuration">Duration</label>
+                  <input type="text" id="dsDuration" class="form-input" placeholder="3 Hours" required>
+                </div>
+                <div class="form-group">
+                  <label for="dsRoom">Room Venue</label>
+                  <input type="text" id="dsRoom" class="form-input" required>
+                </div>
+              </div>
+              <div class="form-group" style="margin-top:10px;">
+                <label for="dsInstructions">Instructions (Optional)</label>
+                <input type="text" id="dsInstructions" class="form-input">
+              </div>
+              <button type="submit" class="btn btn-primary" style="margin-top:10px;">Publish Exam Schedule</button>
+            </form>
+          </div>
+          <div class="card" style="grid-column:span 2;">
+            <h3 class="card-title">Active Timetables</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead><tr><th>Subject</th><th>Code</th><th>Date</th><th>Time</th><th>Room</th><th>Action</th></tr></thead>
+                <tbody id="adminDatesheetBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section H: Audit Logs -->
+      <section id="auditSection" class="content-section">
+        <div class="section-header">
+          <h2 class="section-title">System Audit logs</h2>
+          <p class="section-description">Chronological ledger recording critical administrator updates and faculty grading actions.</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card" style="grid-column:span 3;">
+            <h3 class="card-title">Administrative Audit Trail</h3>
+            <div id="auditLogsContainer" class="audit-logs-list">
+              <div class="empty-state">Loading logs...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="js/login.js"></script>
+
+  <!-- Duplicate Faculty Email Modal -->
+  <div id="dupFacultyModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:20px;padding:36px 40px;max-width:420px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+      <div style="font-size:3rem;margin-bottom:12px;">⚠️</div>
+      <h3 style="color:#dc2626;margin-bottom:10px;font-size:1.2rem;">Faculty Already Exists</h3>
+      <p style="color:#374151;font-size:0.95rem;margin-bottom:6px;">A faculty account with this email address is already registered in the system.</p>
+      <p id="dupModalEmailText" style="color:#6b7280;font-size:0.85rem;margin-bottom:24px;font-style:italic;"></p>
+      <div style="display:flex;gap:12px;justify-content:center;">
+        <button onclick="closeDupModal()" style="padding:10px 28px;border-radius:10px;border:2px solid #e5e7eb;background:#fff;font-weight:600;cursor:pointer;color:#374151;">Go Back</button>
+        <button onclick="forceSaveFaculty()" style="padding:10px 28px;border-radius:10px;border:none;background:linear-gradient(135deg,#115e3b,#16a34a);color:#fff;font-weight:600;cursor:pointer;">Register Anyway</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
